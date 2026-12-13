@@ -1,487 +1,465 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta name="google-site-verification" content="9yRpYSjfkuNKQhpJapn0jlLs5Zg-K17esn3or2hh2nc" />
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetaSpoof — Online EXIF Spoofer & Metadata Sanitizer</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Leaflet CSS & JS for Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Piexifjs CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
-    <!-- heic2any CDN (for HEIC/HEIF iPhone images) -->
-    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        #map { height: 220px; border-radius: 0.75rem; z-index: 1; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaSpoof — All-in-One Privacy Tools</title>
+<meta name="description" content="Clean or fake image metadata, strip tracking links, generate passwords and hash files. 100% client-side, your files never leave your browser.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+body{font-family:'Inter',sans-serif}
+#map{height:220px;border-radius:.75rem;z-index:1;background:#0f172a}
+.tool-card{transition:all .2s ease}
+.tool-card:hover{transform:translateY(-3px);border-color:rgba(99,102,241,.6)}
+.tool-card.active{border-color:#6366f1;background:rgba(99,102,241,.12)}
+input[type=range]{accent-color:#6366f1}
+.leaflet-container{font-family:'Inter',sans-serif}
+</style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
 
-    <!-- Header -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
-                    <i class="fa-solid fa-user-secret text-xl text-white"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-indigo-300">MetaSpoof</h1>
-                    <p class="text-xs text-slate-400">EXIF Metadata Editor & Anonymizer</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-full text-xs font-medium">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span class="hidden sm:inline">100% Client-Side / Browser-Only</span>
-            </div>
+<header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+        <i class="fa-solid fa-user-secret text-xl text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-indigo-300">MetaSpoof</h1>
+        <p class="text-xs text-slate-400">All-in-One Privacy Tools</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-full text-xs font-medium">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span class="hidden sm:inline">100% Client-Side / Browser-Only</span>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+  <div class="text-center max-w-2xl mx-auto mb-10">
+    <h2 class="text-3xl font-extrabold text-white sm:text-4xl">Every privacy tool. One page.</h2>
+    <p class="mt-3 text-slate-400 text-sm leading-relaxed">Clean or fake image metadata, strip tracking links, generate strong passwords and hash files. Everything runs locally — your files <strong>never leave your browser</strong>.</p>
+  </div>
+
+  <!-- Tool picker -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-8" id="toolPicker">
+    <button data-tool="exif" class="tool-card active bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-camera text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">EXIF Editor</span><span class="text-[11px] text-slate-400">Clean or spoof photos</span>
+    </button>
+    <button data-tool="links" class="tool-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-link-slash text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">Link Cleaner</span><span class="text-[11px] text-slate-400">Remove tracking</span>
+    </button>
+    <button data-tool="password" class="tool-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-key text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">Passwords</span><span class="text-[11px] text-slate-400">Strong &amp; random</span>
+    </button>
+    <button data-tool="hash" class="tool-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-fingerprint text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">File Hash</span><span class="text-[11px] text-slate-400">SHA-256 check</span>
+    </button>
+    <button data-tool="image" class="tool-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-compress text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">Image Tools</span><span class="text-[11px] text-slate-400">Resize &amp; convert</span>
+    </button>
+    <button data-tool="text" class="tool-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-left">
+      <i class="fa-solid fa-code text-indigo-400 text-lg mb-2 block"></i>
+      <span class="text-sm font-semibold block">Text Tools</span><span class="text-[11px] text-slate-400">Base64 &amp; URL</span>
+    </button>
+  </div>
+
+  <!-- EXIF -->
+  <section data-panel="exif">
+    <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-800/50 hover:bg-slate-800/80 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 mb-8 shadow-xl relative">
+      <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif" class="hidden">
+      <div class="flex flex-col items-center justify-center space-y-3">
+        <div class="w-16 h-16 bg-slate-700/50 rounded-full flex items-center justify-center text-indigo-400 text-2xl"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+        <div><span class="text-white font-semibold">Click to choose a file</span> or drag &amp; drop your image here</div>
+        <p class="text-xs text-slate-500">Supported formats: <strong>JPG, JPEG, PNG, WEBP, HEIC</strong></p>
+      </div>
+      <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-900/90 rounded-2xl flex-col items-center justify-center z-20">
+        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-400 mb-3"></i>
+        <p class="text-sm font-medium text-slate-200">Processing image...</p>
+      </div>
+    </div>
+
+    <div id="editorSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-sm font-semibold text-slate-300 mb-4"><i class="fa-solid fa-image text-indigo-400 mr-2"></i>Preview</h3>
+          <div class="aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+            <img id="imagePreview" alt="Preview" class="max-h-full max-w-full object-contain">
+          </div>
+          <div class="mt-3 text-xs text-slate-400 flex justify-between"><span id="fileName">-</span><span id="fileSize">-</span></div>
         </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
-        
-        <div class="text-center max-w-2xl mx-auto mb-10">
-            <h2 class="text-3xl font-extrabold text-white sm:text-4xl">Clean or Fake Image Metadata</h2>
-            <p class="mt-3 text-slate-400 text-sm leading-relaxed">
-                Remove sensitive GPS coordinates and camera details from your photos, or spoof them instantly. Your files <strong>never leave your browser</strong>.
-            </p>
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-sm font-semibold text-slate-300 mb-4"><i class="fa-solid fa-circle-info text-indigo-400 mr-2"></i>Detected Original Metadata</h3>
+          <div id="originalExifDisplay" class="space-y-2 text-xs text-slate-400"></div>
         </div>
+        <button id="btnWipe" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs py-3.5 px-4 rounded-xl transition shadow-lg shadow-emerald-600/30">
+          <i class="fa-solid fa-broom mr-2"></i>Wipe All Metadata &amp; Download
+        </button>
+      </div>
 
-        <!-- Dropzone -->
-        <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-800/50 hover:bg-slate-800/80 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 mb-8 shadow-xl relative">
-            <input type="file" id="fileInput" accept="image/jpeg, image/jpg, image/png, image/webp, image/heic, image/heif" class="hidden">
-            <div class="flex flex-col items-center justify-center space-y-3">
-                <div class="w-16 h-16 bg-slate-700/50 rounded-full flex items-center justify-center text-indigo-400 text-2xl">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                </div>
-                <div>
-                    <span class="text-white font-semibold">Click to choose a file</span> or drag & drop your image here
-                </div>
-                <p class="text-xs text-slate-500">Supported formats: <strong>JPG, JPEG, PNG, WEBP, HEIC</strong></p>
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl space-y-4">
+          <h3 class="text-sm font-semibold text-slate-300"><i class="fa-solid fa-wand-magic-sparkles text-indigo-400 mr-2"></i>Spoof Metadata</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="text-xs text-slate-400">Camera make<input id="inputMake" placeholder="e.g. Apple" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+            <label class="text-xs text-slate-400">Camera model<input id="inputModel" placeholder="e.g. iPhone 15 Pro" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+          </div>
+          <div class="flex flex-wrap gap-2" id="devicePresets"></div>
+          <label class="text-xs text-slate-400 block">Date &amp; time taken<input id="inputDateTime" type="datetime-local" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+          <div>
+            <p class="text-xs text-slate-400 mb-2">GPS location — click the map or pick a preset</p>
+            <div id="map" class="mb-3"></div>
+            <div class="flex flex-wrap gap-2 mb-3" id="gpsPresets"></div>
+            <div class="grid grid-cols-2 gap-4">
+              <label class="text-xs text-slate-400">Latitude<input id="inputLat" type="number" step="any" placeholder="52.5200" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+              <label class="text-xs text-slate-400">Longitude<input id="inputLng" type="number" step="any" placeholder="13.4050" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
             </div>
-            <!-- Loading Overlay -->
-            <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-900/90 rounded-2xl flex flex-col items-center justify-center z-20">
-                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-400 mb-3"></i>
-                <p id="loadingText" class="text-sm font-medium text-slate-200">Processing image...</p>
-            </div>
+          </div>
+          <button id="btnSaveSpoofed" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs py-3.5 px-4 rounded-xl transition shadow-lg shadow-indigo-600/30">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Apply Spoofed EXIF &amp; Download
+          </button>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- Editor Container -->
-        <div id="editorSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-            
-            <!-- Left Column -->
-            <div class="lg:col-span-5 space-y-6">
-                <!-- Image Preview -->
-                <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                    <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center">
-                        <i class="fa-solid fa-image text-indigo-400 mr-2"></i> Preview
-                    </h3>
-                    <div class="aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800 relative">
-                        <img id="imagePreview" src="" alt="Preview" class="max-h-full max-w-full object-contain">
-                    </div>
-                    <div class="mt-3 text-xs text-slate-400 flex justify-between" id="fileInfo">
-                        <span id="fileName">-</span>
-                        <span id="fileSize">-</span>
-                    </div>
-                </div>
+  <!-- Link Cleaner -->
+  <section data-panel="links" class="hidden">
+    <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-4">
+      <h3 class="text-lg font-bold"><i class="fa-solid fa-link-slash text-indigo-400 mr-2"></i>Link Cleaner</h3>
+      <p class="text-xs text-slate-400">Paste a link and MetaSpoof removes tracking parameters like <code>utm_*</code>, <code>fbclid</code> and <code>gclid</code>.</p>
+      <input id="linkInput" placeholder="https://example.com/page?utm_source=..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white">
+      <div class="flex gap-2">
+        <button id="btnCleanLink" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold text-xs py-3 rounded-xl">Clean Link</button>
+        <button id="btnCopyLink" class="px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs py-3 rounded-xl"><i class="fa-solid fa-copy mr-1"></i>Copy</button>
+      </div>
+      <p id="linkResult" class="text-sm text-emerald-400 break-all"></p>
+      <p id="linkRemoved" class="text-xs text-slate-500"></p>
+    </div>
+  </section>
 
-                <!-- Detected Metadata -->
-                <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl">
-                    <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center">
-                        <i class="fa-solid fa-circle-info text-indigo-400 mr-2"></i> Detected Original Metadata
-                    </h3>
-                    <div id="originalExifDisplay" class="space-y-2 text-xs text-slate-300">
-                        <p class="text-slate-500 italic">Reading EXIF data...</p>
-                    </div>
-                </div>
+  <!-- Password -->
+  <section data-panel="password" class="hidden">
+    <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-4">
+      <h3 class="text-lg font-bold"><i class="fa-solid fa-key text-indigo-400 mr-2"></i>Password Generator</h3>
+      <div class="flex gap-2">
+        <input id="passwordOutput" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white font-mono">
+        <button id="btnCopyPassword" class="px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs rounded-xl"><i class="fa-solid fa-copy"></i></button>
+      </div>
+      <div class="h-2 bg-slate-900 rounded-full overflow-hidden"><div id="passwordStrength" class="h-full bg-indigo-500 transition-all" style="width:0%"></div></div>
+      <p id="passwordStrengthText" class="text-xs text-slate-400"></p>
+      <label class="text-xs text-slate-400 block">Length: <span id="passwordLengthLabel">20</span>
+        <input id="passwordLength" type="range" min="8" max="64" value="20" class="w-full mt-1"></label>
+      <div class="flex flex-wrap gap-4 text-xs text-slate-300">
+        <label><input type="checkbox" id="pwUpper" checked class="mr-1">A-Z</label>
+        <label><input type="checkbox" id="pwLower" checked class="mr-1">a-z</label>
+        <label><input type="checkbox" id="pwDigits" checked class="mr-1">0-9</label>
+        <label><input type="checkbox" id="pwSymbols" checked class="mr-1">Symbols</label>
+      </div>
+      <button id="btnGeneratePassword" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold text-xs py-3 rounded-xl">Generate Password</button>
+    </div>
+  </section>
 
-                <!-- Action 1: Wipe All -->
-                <div class="bg-slate-800/60 border border-red-500/20 rounded-2xl p-5 shadow-xl">
-                    <h3 class="text-sm font-semibold text-red-400 mb-2 flex items-center">
-                        <i class="fa-solid fa-trash-can mr-2"></i> 1-Click Complete Wipe
-                    </h3>
-                    <button id="btnWipe" class="w-full mt-4 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center shadow-lg shadow-red-600/20">
-                        <i class="fa-solid fa-broom mr-2"></i> Strip All Metadata & Download
-                    </button>
-                </div>
-            </div>
+  <!-- Hash -->
+  <section data-panel="hash" class="hidden">
+    <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-4">
+      <h3 class="text-lg font-bold"><i class="fa-solid fa-fingerprint text-indigo-400 mr-2"></i>File Hash (SHA-256)</h3>
+      <p class="text-xs text-slate-400">Check whether a file is exactly the file you expect. The file is hashed locally, never uploaded.</p>
+      <input id="hashFile" type="file" class="w-full text-sm text-slate-300">
+      <p id="hashResult" class="text-xs text-emerald-400 break-all font-mono"></p>
+      <input id="hashCompare" placeholder="Paste an expected hash to compare (optional)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white font-mono">
+      <p id="hashVerdict" class="text-sm font-semibold"></p>
+    </div>
+  </section>
 
-            <!-- Right Column -->
-            <div class="lg:col-span-7 space-y-6">
-                <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl space-y-6">
-                    <div class="border-b border-slate-700 pb-4">
-                        <h3 class="text-base font-bold text-white flex items-center">
-                            <i class="fa-solid fa-sliders text-indigo-400 mr-2"></i> Metadata Spoofer
-                        </h3>
-                    </div>
+  <!-- Image tools -->
+  <section data-panel="image" class="hidden">
+    <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-4">
+      <h3 class="text-lg font-bold"><i class="fa-solid fa-compress text-indigo-400 mr-2"></i>Image Resize &amp; Convert</h3>
+      <p class="text-xs text-slate-400">Re-encoding also strips metadata. Pick an image, set a max width and quality, download as JPEG, PNG or WebP.</p>
+      <input id="imageToolFile" type="file" accept="image/*" class="w-full text-sm text-slate-300">
+      <img id="imageToolPreview" alt="" class="hidden max-h-56 mx-auto rounded-xl border border-slate-700">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <label class="text-xs text-slate-400">Max width (px)<input id="imageMaxWidth" type="number" value="1920" min="50" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+        <label class="text-xs text-slate-400">Quality: <span id="imageQualityLabel">85</span>%<input id="imageQuality" type="range" min="10" max="100" value="85" class="w-full mt-2"></label>
+        <label class="text-xs text-slate-400">Format<select id="imageFormat" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+      </div>
+      <button id="btnConvertImage" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold text-xs py-3 rounded-xl">Convert &amp; Download</button>
+      <p id="imageToolInfo" class="text-xs text-slate-500"></p>
+    </div>
+  </section>
 
-                    <!-- Presets -->
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-2">Camera Preset</label>
-                        <select id="presetSelect" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                            <option value="custom">-- Custom Input --</option>
-                            <option value="iphone15">Apple iPhone 15 Pro</option>
-                            <option value="canonR5">Canon EOS R5</option>
-                            <option value="sonyA7">Sony Alpha 7 IV</option>
-                            <option value="oldNokia">Nokia 3310 (Classic Fake)</option>
-                        </select>
-                    </div>
+  <!-- Text tools -->
+  <section data-panel="text" class="hidden">
+    <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto space-y-4">
+      <h3 class="text-lg font-bold"><i class="fa-solid fa-code text-indigo-400 mr-2"></i>Text Tools</h3>
+      <textarea id="textInput" rows="4" placeholder="Type or paste text..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white"></textarea>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button data-text-op="b64enc" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold py-2.5 rounded-lg">Base64 Encode</button>
+        <button data-text-op="b64dec" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold py-2.5 rounded-lg">Base64 Decode</button>
+        <button data-text-op="urlenc" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold py-2.5 rounded-lg">URL Encode</button>
+        <button data-text-op="urldec" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold py-2.5 rounded-lg">URL Decode</button>
+      </div>
+      <textarea id="textOutput" rows="4" readonly placeholder="Result..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-emerald-300 font-mono"></textarea>
+      <p id="textStats" class="text-xs text-slate-500"></p>
+    </div>
+  </section>
+</main>
 
-                    <!-- Make & Model -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Make</label>
-                            <input type="text" id="inputMake" placeholder="e.g. Apple" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Model</label>
-                            <input type="text" id="inputModel" placeholder="e.g. iPhone 15 Pro" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                        </div>
-                    </div>
+<!-- Footer & "Why MetaSpoof?" Section -->
+<footer class="border-t border-slate-800 bg-slate-950/60 py-10 mt-auto">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="mb-8 text-center max-w-3xl mx-auto">
+      <h3 class="text-xs uppercase font-extrabold tracking-widest text-indigo-400 mb-2">Why MetaSpoof?</h3>
+      <p class="text-slate-400 text-xs leading-relaxed">Unlike conventional web tools that upload your private photos to remote servers to edit metadata, <strong>MetaSpoof runs 100% locally in your web browser</strong> using client-side JavaScript.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto text-xs text-slate-400 mb-8">
+      <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+        <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-lock text-xs mr-2"></i>True Zero-Trust Privacy</div>
+        <span>Your images are never sent over the internet. No server logs, no cloud storage, no tracking.</span>
+      </div>
+      <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+        <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-bolt text-xs mr-2"></i>Instant Client Processing</div>
+        <span>No waiting for network uploads or server queue delays. All calculations happen in milliseconds.</span>
+      </div>
+      <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+        <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-map-location-dot text-xs mr-2"></i>Interactive Map</div>
+        <span>Visual GPS picker with quick presets instead of forcing you to manually copy-paste latitude values.</span>
+      </div>
+      <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+        <div class="text-indigo-400 font-semibold mb-1"><i class="fa-solid fa-mobile-screen-button text-xs mr-2"></i>Cross-Format Support</div>
+        <span>Seamlessly converts modern formats like iPhone HEIC, PNG, and WebP into EXIF-ready JPEGs.</span>
+      </div>
+    </div>
+    <div class="text-center text-[11px] text-slate-600 border-t border-slate-900 pt-6 flex items-center justify-center space-x-1">
+      <span>MetaSpoof &copy; Open-Source Privacy Tool. No data stored or transmitted. Created by</span>
+      <a href="https://github.com/mtheo3103-hash" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-indigo-400 transition-colors inline-flex items-center ml-1 space-x-1">
+        <i class="fa-brands fa-github text-[10px]"></i><span class="font-medium">mtheo3103</span>
+      </a>
+    </div>
+  </div>
+</footer>
 
-                    <!-- Date -->
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Fake Date & Time</label>
-                        <input type="datetime-local" id="inputDateTime" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
+<script>
+const $ = id => document.getElementById(id);
+function download(dataUrl, filename){const a=document.createElement('a');a.href=dataUrl;a.download=filename;document.body.appendChild(a);a.click();a.remove();}
+async function copyText(text, btn){try{await navigator.clipboard.writeText(text);const old=btn.innerHTML;btn.textContent='Copied!';setTimeout(()=>btn.innerHTML=old,1200);}catch(e){}}
 
-                    <!-- GPS Map -->
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-medium text-slate-300">Spoof GPS Location (Click on Map)</label>
-                            <span class="text-[10px] text-indigo-400 cursor-pointer hover:underline" id="btnResetGps">Clear GPS</span>
-                        </div>
-                        <div id="map"></div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-[11px] text-slate-400 mb-1">Latitude</label>
-                                <input type="number" step="any" id="inputLat" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-slate-400 mb-1">Longitude</label>
-                                <input type="number" step="any" id="inputLng" class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <span class="text-[11px] text-slate-400 mt-1">Quick Locations:</span>
-                            <button class="gps-preset bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-[10px] px-2 py-1 rounded-lg" data-lat="35.6762" data-lng="139.6503">Tokyo</button>
-                            <button class="gps-preset bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-[10px] px-2 py-1 rounded-lg" data-lat="40.7128" data-lng="-74.0060">New York</button>
-                            <button class="gps-preset bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-[10px] px-2 py-1 rounded-lg" data-lat="48.8566" data-lng="2.3522">Paris</button>
-                        </div>
-                    </div>
+/* Tool picker */
+document.querySelectorAll('#toolPicker button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#toolPicker button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==btn.dataset.tool));
+    if(btn.dataset.tool==='exif'&&map)setTimeout(()=>map.invalidateSize(),50);
+  });
+});
 
-                    <!-- Submit Button -->
-                    <button id="btnSaveSpoofed" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs py-3.5 px-4 rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Apply Spoofed EXIF & Download</span>
-                    </button>
-                </div>
-            </div>
+/* ---------- EXIF ---------- */
+let currentDataUrl=null, originalFileName='image', map=null, marker=null;
+const dropzone=$('dropzone'), fileInput=$('fileInput');
+dropzone.addEventListener('click',()=>fileInput.click());
+['dragover','dragleave','drop'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.toggle('border-indigo-500',ev==='dragover');}));
+dropzone.addEventListener('drop',e=>{if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener('change',()=>{if(fileInput.files[0])handleFile(fileInput.files[0]);});
 
-        </div>
-    </main>
+async function handleFile(file){
+  originalFileName=file.name.replace(/\.[^.]+$/,'')||'image';
+  const overlay=$('loadingOverlay');overlay.classList.remove('hidden');overlay.classList.add('flex');
+  try{
+    let blob=file;
+    if(/heic|heif/i.test(file.type)||/\.hei[cf]$/i.test(file.name)){
+      blob=await heic2any({blob:file,toType:'image/jpeg',quality:.92});
+      if(Array.isArray(blob))blob=blob[0];
+    }
+    currentDataUrl=await toJpegDataUrl(blob);
+    $('imagePreview').src=currentDataUrl;
+    $('fileName').textContent=file.name;
+    $('fileSize').textContent=(file.size/1024).toFixed(1)+' KB';
+    showOriginalExif(currentDataUrl);
+    $('editorSection').classList.remove('hidden');
+    initMap();
+  }catch(err){alert('Could not process this image: '+err.message);}
+  overlay.classList.add('hidden');overlay.classList.remove('flex');
+}
+function toJpegDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(blob), img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.95));};
+    img.onerror=reject;img.src=url;
+  });
+}
+function showOriginalExif(dataUrl){
+  const box=$('originalExifDisplay');box.textContent='';
+  let rows=[];
+  try{
+    const exif=piexif.load(dataUrl);
+    const z=exif['0th']||{}, g=exif['GPS']||{};
+    if(z[piexif.ImageIFD.Make])rows.push(['Make',z[piexif.ImageIFD.Make]]);
+    if(z[piexif.ImageIFD.Model])rows.push(['Model',z[piexif.ImageIFD.Model]]);
+    if(z[piexif.ImageIFD.DateTime])rows.push(['Date',z[piexif.ImageIFD.DateTime]]);
+    if(g[piexif.GPSIFD.GPSLatitude])rows.push(['GPS','Location data present']);
+  }catch(e){}
+  if(!rows.length)rows=[['Metadata','None detected (already clean, or converted)']];
+  rows.forEach(([k,v])=>{
+    const row=document.createElement('div');row.className='flex justify-between gap-4';
+    const a=document.createElement('span');a.className='text-slate-500';a.textContent=k;
+    const b=document.createElement('span');b.className='text-slate-200 text-right break-all';b.textContent=v;
+    row.append(a,b);box.appendChild(row);
+  });
+}
+function initMap(){
+  if(map){setTimeout(()=>map.invalidateSize(),50);return;}
+  map=L.map('map').setView([52.52,13.405],4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  map.on('click',e=>setGps(e.latlng.lat,e.latlng.lng));
+  setTimeout(()=>map.invalidateSize(),50);
+}
+function setGps(lat,lng){
+  $('inputLat').value=lat.toFixed(6);$('inputLng').value=lng.toFixed(6);
+  if(map){if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);}
+}
+[['Berlin',52.52,13.405],['Paris',48.8566,2.3522],['New York',40.7128,-74.006],['Tokyo',35.6762,139.6503],['London',51.5074,-0.1278]].forEach(([name,lat,lng])=>{
+  const b=document.createElement('button');b.className='bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold px-3 py-1.5 rounded-full';b.textContent=name;
+  b.addEventListener('click',()=>{setGps(lat,lng);if(map)map.setView([lat,lng],10);});
+  $('gpsPresets').appendChild(b);
+});
+[['Apple','iPhone 15 Pro'],['Samsung','Galaxy S24 Ultra'],['Canon','EOS R5'],['Nokia','3310']].forEach(([make,model])=>{
+  const b=document.createElement('button');b.className='bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold px-3 py-1.5 rounded-full';b.textContent=make+' '+model;
+  b.addEventListener('click',()=>{$('inputMake').value=make;$('inputModel').value=model;});
+  $('devicePresets').appendChild(b);
+});
+function safelyRemoveExif(d){try{return piexif.remove(d);}catch(e){return d;}}
+$('btnWipe').addEventListener('click',()=>{if(currentDataUrl)download(safelyRemoveExif(currentDataUrl),'cleaned_'+originalFileName+'.jpg');});
+function degToExifDeg(deg){const a=Math.abs(deg),d=Math.floor(a),mFloat=(a-d)*60,m=Math.floor(mFloat),s=Math.round((mFloat-m)*60*100);return[[d,1],[m,1],[s,100]];}
+$('btnSaveSpoofed').addEventListener('click',()=>{
+  if(!currentDataUrl)return;
+  try{
+    const zeroth={},exif={},gps={};
+    if($('inputMake').value.trim())zeroth[piexif.ImageIFD.Make]=$('inputMake').value.trim();
+    if($('inputModel').value.trim())zeroth[piexif.ImageIFD.Model]=$('inputModel').value.trim();
+    zeroth[piexif.ImageIFD.Software]='MetaSpoof';
+    if($('inputDateTime').value){
+      const f=$('inputDateTime').value.replace('T',' ').replace(/-/g,':')+':00';
+      zeroth[piexif.ImageIFD.DateTime]=f;exif[piexif.ExifIFD.DateTimeOriginal]=f;exif[piexif.ExifIFD.DateTimeDigitized]=f;
+    }
+    const lat=parseFloat($('inputLat').value),lng=parseFloat($('inputLng').value);
+    if(!isNaN(lat)&&!isNaN(lng)){
+      gps[piexif.GPSIFD.GPSLatitudeRef]=lat>=0?'N':'S';gps[piexif.GPSIFD.GPSLatitude]=degToExifDeg(lat);
+      gps[piexif.GPSIFD.GPSLongitudeRef]=lng>=0?'E':'W';gps[piexif.GPSIFD.GPSLongitude]=degToExifDeg(lng);
+    }
+    const bytes=piexif.dump({'0th':zeroth,'Exif':exif,'GPS':gps});
+    download(piexif.insert(bytes,safelyRemoveExif(currentDataUrl)),'spoofed_'+originalFileName+'.jpg');
+  }catch(err){alert('Error generating spoofed metadata: '+err.message);}
+});
 
-    <!-- Footer & "Why MetaSpoof?" Section -->
-    <footer class="border-t border-slate-800 bg-slate-950/60 py-10 mt-auto">
-        <div class="max-w-6xl mx-auto px-4">
-            
-            <div class="mb-8 text-center max-w-3xl mx-auto">
-                <h3 class="text-xs uppercase font-extrabold tracking-widest text-indigo-400 mb-2">Why MetaSpoof?</h3>
-                <p class="text-slate-400 text-xs leading-relaxed">
-                    Unlike conventional web tools that upload your private photos to remote servers to edit metadata, <strong>MetaSpoof runs 100% locally in your web browser</strong> using client-side JavaScript. 
-                </p>
-            </div>
+/* ---------- Link Cleaner ---------- */
+const TRACKING=/^(utm_|fbclid$|gclid$|dclid$|msclkid$|mc_cid$|mc_eid$|igshid$|_ga$|_gl$|ref$|ref_src$|spm$|yclid$|twclid$|li_fat_id$)/i;
+$('btnCleanLink').addEventListener('click',()=>{
+  const raw=$('linkInput').value.trim();if(!raw)return;
+  try{
+    const url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw);
+    const removed=[];
+    [...url.searchParams.keys()].forEach(k=>{if(TRACKING.test(k)){removed.push(k);url.searchParams.delete(k);}});
+    $('linkResult').textContent=url.toString();
+    $('linkRemoved').textContent=removed.length?'Removed: '+removed.join(', '):'No tracking parameters found — link was already clean.';
+  }catch(e){$('linkResult').textContent='';$('linkRemoved').textContent='That does not look like a valid link.';}
+});
+$('btnCopyLink').addEventListener('click',e=>copyText($('linkResult').textContent,e.currentTarget));
 
-            <!-- Feature Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto text-xs text-slate-400 mb-8">
-                <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-indigo-400 font-semibold mb-1 flex items-center">
-                        <i class="fa-solid fa-lock text-xs mr-2"></i> True Zero-Trust Privacy
-                    </div>
-                    <span>Your images are never sent over the internet. No server logs, no cloud storage, no tracking.</span>
-                </div>
-                <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-indigo-400 font-semibold mb-1 flex items-center">
-                        <i class="fa-solid fa-bolt text-xs mr-2"></i> Instant Client Processing
-                    </div>
-                    <span>No waiting for network uploads or server queue delays. All calculations happen in milliseconds.</span>
-                </div>
-                <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-indigo-400 font-semibold mb-1 flex items-center">
-                        <i class="fa-solid fa-map-location-dot text-xs mr-2"></i> Interactive Map
-                    </div>
-                    <span>Visual GPS picker with quick presets instead of forcing you to manually copy-paste latitude values.</span>
-                </div>
-                <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-indigo-400 font-semibold mb-1 flex items-center">
-                        <i class="fa-solid fa-mobile-screen-button text-xs mr-2"></i> Cross-Format Support
-                    </div>
-                    <span>Seamlessly converts modern formats like iPhone HEIC, PNG, and WebP into EXIF-ready JPEGs.</span>
-                </div>
-            </div>
+/* ---------- Password ---------- */
+function generatePassword(){
+  let pool='';
+  if($('pwUpper').checked)pool+='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  if($('pwLower').checked)pool+='abcdefghijkmnpqrstuvwxyz';
+  if($('pwDigits').checked)pool+='23456789';
+  if($('pwSymbols').checked)pool+='!@#$%^&*()-_=+[]{}<>?';
+  if(!pool)pool='abcdefghijkmnpqrstuvwxyz';
+  const len=+$('passwordLength').value,buf=new Uint32Array(len);crypto.getRandomValues(buf);
+  let pw='';for(let i=0;i<len;i++)pw+=pool[buf[i]%pool.length];
+  $('passwordOutput').value=pw;
+  const bits=Math.round(len*Math.log2(pool.length));
+  $('passwordStrength').style.width=Math.min(100,bits/1.6)+'%';
+  $('passwordStrength').className='h-full transition-all '+(bits<50?'bg-red-500':bits<80?'bg-amber-500':'bg-emerald-500');
+  $('passwordStrengthText').textContent='About '+bits+' bits of entropy — '+(bits<50?'weak':bits<80?'okay':'very strong')+'.';
+}
+$('btnGeneratePassword').addEventListener('click',generatePassword);
+$('passwordLength').addEventListener('input',e=>{$('passwordLengthLabel').textContent=e.target.value;generatePassword();});
+['pwUpper','pwLower','pwDigits','pwSymbols'].forEach(id=>$(id).addEventListener('change',generatePassword));
+$('btnCopyPassword').addEventListener('click',e=>copyText($('passwordOutput').value,e.currentTarget));
+generatePassword();
 
-            <!-- Copyright Line -->
-<div class="text-center text-[11px] text-slate-600 border-t border-slate-900 pt-6 flex items-center justify-center space-x-1">
-    <span>MetaSpoof &copy; Open-Source Privacy Tool. No data stored or transmitted. Created by</span>
-    <a href="https://github.com/mtheo3103-hash" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-indigo-400 transition-colors inline-flex items-center ml-1 space-x-1">
-        <i class="fa-brands fa-github text-[10px]"></i>
-        <span class="font-medium">mtheo3103</span>
-    </a>
-</div>
+/* ---------- Hash ---------- */
+let lastHash='';
+async function updateHash(){
+  const file=$('hashFile').files[0];if(!file)return;
+  $('hashResult').textContent='Hashing '+file.name+' ...';
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  lastHash=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  $('hashResult').textContent=lastHash;checkHash();
+}
+function checkHash(){
+  const expected=$('hashCompare').value.trim().toLowerCase(),v=$('hashVerdict');
+  if(!expected||!lastHash){v.textContent='';return;}
+  const ok=expected===lastHash;
+  v.textContent=ok?'✓ Match — file is identical.':'✗ No match — file differs.';
+  v.className='text-sm font-semibold '+(ok?'text-emerald-400':'text-red-400');
+}
+$('hashFile').addEventListener('change',updateHash);
+$('hashCompare').addEventListener('input',checkHash);
 
-        </div>
-    </footer>
+/* ---------- Image tools ---------- */
+let imageToolImg=null,imageToolName='image';
+$('imageToolFile').addEventListener('change',()=>{
+  const file=$('imageToolFile').files[0];if(!file)return;
+  imageToolName=file.name.replace(/\.[^.]+$/,'')||'image';
+  const url=URL.createObjectURL(file);imageToolImg=new Image();
+  imageToolImg.onload=()=>{const p=$('imageToolPreview');p.src=url;p.classList.remove('hidden');
+    $('imageToolInfo').textContent=file.name+' — '+imageToolImg.naturalWidth+'×'+imageToolImg.naturalHeight+' px, '+(file.size/1024).toFixed(1)+' KB';};
+  imageToolImg.src=url;
+});
+$('imageQuality').addEventListener('input',e=>$('imageQualityLabel').textContent=e.target.value);
+$('btnConvertImage').addEventListener('click',()=>{
+  if(!imageToolImg){$('imageToolInfo').textContent='Choose an image first.';return;}
+  const maxW=Math.max(50,+$('imageMaxWidth').value||1920);
+  const scale=Math.min(1,maxW/imageToolImg.naturalWidth);
+  const c=document.createElement('canvas');
+  c.width=Math.round(imageToolImg.naturalWidth*scale);c.height=Math.round(imageToolImg.naturalHeight*scale);
+  c.getContext('2d').drawImage(imageToolImg,0,0,c.width,c.height);
+  const format=$('imageFormat').value,ext=format.split('/')[1].replace('jpeg','jpg');
+  const dataUrl=c.toDataURL(format,+$('imageQuality').value/100);
+  download(dataUrl,imageToolName+'_converted.'+ext);
+  $('imageToolInfo').textContent='Downloaded '+c.width+'×'+c.height+' px as '+ext.toUpperCase()+' (metadata stripped).';
+});
 
-    <script>
-        let currentDataUrl = null;
-        let originalFileName = "image.jpg";
-        let map = null;
-        let marker = null;
-
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('fileInput');
-        const editorSection = document.getElementById('editorSection');
-        const imagePreview = document.getElementById('imagePreview');
-        const fileNameEl = document.getElementById('fileName');
-        const fileSizeEl = document.getElementById('fileSize');
-        const originalExifDisplay = document.getElementById('originalExifDisplay');
-        const loadingOverlay = document.getElementById('loadingOverlay');
-        const loadingText = document.getElementById('loadingText');
-
-        const inputMake = document.getElementById('inputMake');
-        const inputModel = document.getElementById('inputModel');
-        const inputDateTime = document.getElementById('inputDateTime');
-        const inputLat = document.getElementById('inputLat');
-        const inputLng = document.getElementById('inputLng');
-        const presetSelect = document.getElementById('presetSelect');
-
-        const btnWipe = document.getElementById('btnWipe');
-        const btnSaveSpoofed = document.getElementById('btnSaveSpoofed');
-        const btnResetGps = document.getElementById('btnResetGps');
-
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => dropzone.addEventListener(e, preventDefaults, false));
-        function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
-
-        dropzone.addEventListener('dragover', () => dropzone.classList.add('border-indigo-500'));
-        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-indigo-500'));
-        dropzone.addEventListener('drop', (e) => {
-            dropzone.classList.remove('border-indigo-500');
-            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-        });
-        dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length) handleFile(e.target.files[0]);
-        });
-
-        function initMap() {
-            if (map) return;
-            map = L.map('map').setView([51.505, -0.09], 3);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
-            map.on('click', (e) => setGpsMarker(e.latlng.lat, e.latlng.lng));
-        }
-
-        function setGpsMarker(lat, lng) {
-            lat = parseFloat(lat.toFixed(6));
-            lng = parseFloat(lng.toFixed(6));
-            inputLat.value = lat; inputLng.value = lng;
-            if (marker) marker.setLatLng([lat, lng]);
-            else marker = L.marker([lat, lng]).addTo(map);
-            map.panTo([lat, lng]);
-        }
-
-        presetSelect.addEventListener('change', (e) => {
-            const val = e.target.value;
-            if (val === 'iphone15') { inputMake.value = 'Apple'; inputModel.value = 'iPhone 15 Pro'; }
-            else if (val === 'canonR5') { inputMake.value = 'Canon'; inputModel.value = 'Canon EOS R5'; }
-            else if (val === 'sonyA7') { inputMake.value = 'Sony'; inputModel.value = 'ILCE-7M4'; }
-            else if (val === 'oldNokia') { inputMake.value = 'Nokia'; inputModel.value = '3310 Super HD Camera'; }
-        });
-
-        document.querySelectorAll('.gps-preset').forEach(btn => {
-            btn.addEventListener('click', () => setGpsMarker(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng)));
-        });
-
-        btnResetGps.addEventListener('click', () => {
-            inputLat.value = ''; inputLng.value = '';
-            if (marker) { map.removeLayer(marker); marker = null; }
-        });
-
-        function convertToJpegDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    resolve(canvas.toDataURL('image/jpeg', 0.92));
-                };
-                img.onerror = reject;
-                img.src = URL.createObjectURL(file);
-            });
-        }
-
-        async function handleFile(file) {
-            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
-            const fileExt = file.name.split('.').pop().toLowerCase();
-
-            if (!validTypes.includes(file.type) && !['heic', 'heif'].includes(fileExt)) {
-                alert('Please upload a valid image file (JPG, PNG, WEBP, HEIC).');
-                return;
-            }
-
-            originalFileName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-            fileNameEl.textContent = file.name;
-            fileSizeEl.textContent = (file.size / 1024).toFixed(1) + ' KB';
-
-            showLoading(true, "Processing image...");
-
-            try {
-                let processingFile = file;
-
-                if (file.type === "image/heic" || file.type === "image/heif" || fileExt === "heic" || fileExt === "heif") {
-                    showLoading(true, "Converting iPhone HEIC file...");
-                    const blob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
-                    processingFile = Array.isArray(blob) ? blob[0] : blob;
-                }
-
-                if (processingFile.type === "image/png" || processingFile.type === "image/webp") {
-                    showLoading(true, "Converting image to JPEG for EXIF handling...");
-                    currentDataUrl = await convertToJpegDataUrl(processingFile);
-                } else {
-                    currentDataUrl = await readFileAsDataURL(processingFile);
-                }
-
-                imagePreview.src = currentDataUrl;
-                editorSection.classList.remove('hidden');
-                initMap();
-                parseAndDisplayExif(currentDataUrl);
-
-                const now = new Date();
-                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-                inputDateTime.value = now.toISOString().slice(0, 16);
-
-            } catch (err) {
-                alert('Error loading file: ' + err.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function readFileAsDataURL(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = e => resolve(e.target.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function showLoading(active, text = "Loading...") {
-            loadingText.textContent = text;
-            if (active) loadingOverlay.classList.remove('hidden');
-            else loadingOverlay.classList.add('hidden');
-        }
-
-        function parseAndDisplayExif(dataUrl) {
-            originalExifDisplay.innerHTML = '';
-            try {
-                const exifObj = piexif.load(dataUrl);
-                let items = [];
-
-                if (exifObj["0th"] && exifObj["0th"][piexif.ImageIFD.Make]) items.push(`<strong>Make:</strong> ${exifObj["0th"][piexif.ImageIFD.Make]}`);
-                if (exifObj["0th"] && exifObj["0th"][piexif.ImageIFD.Model]) items.push(`<strong>Model:</strong> ${exifObj["0th"][piexif.ImageIFD.Model]}`);
-                if (exifObj["0th"] && exifObj["0th"][piexif.ImageIFD.DateTime]) items.push(`<strong>Date:</strong> ${exifObj["0th"][piexif.ImageIFD.DateTime]}`);
-
-                if (exifObj["GPS"] && exifObj["GPS"][piexif.GPSIFD.GPSLatitude]) {
-                    items.push(`<strong>GPS Data:</strong> Present`);
-                }
-
-                if (items.length === 0) {
-                    originalExifDisplay.innerHTML = '<p class="text-amber-400">No EXIF metadata detected in image.</p>';
-                } else {
-                    originalExifDisplay.innerHTML = items.map(i => `<div class="bg-slate-900/60 p-2 rounded-lg border border-slate-800">${i}</div>`).join('');
-                }
-            } catch (err) {
-                originalExifDisplay.innerHTML = '<p class="text-amber-400">No EXIF metadata detected in image.</p>';
-            }
-        }
-
-        function degToExifDeg(deg) {
-            const absolute = Math.abs(deg);
-            const degrees = Math.floor(absolute);
-            const minutesNotSeconds = (absolute - degrees) * 60;
-            const minutes = Math.floor(minutesNotSeconds);
-            const seconds = Math.round((minutesNotSeconds - minutes) * 60 * 100);
-            return [[degrees, 1], [minutes, 1], [seconds, 100]];
-        }
-
-        function safelyRemoveExif(dataUrl) {
-            try { return piexif.remove(dataUrl); } 
-            catch (e) { return dataUrl; }
-        }
-
-        btnWipe.addEventListener('click', () => {
-            if (!currentDataUrl) return;
-            const cleanedDataUrl = safelyRemoveExif(currentDataUrl);
-            downloadImage(cleanedDataUrl, `cleaned_${originalFileName}.jpg`);
-        });
-
-        btnSaveSpoofed.addEventListener('click', () => {
-            if (!currentDataUrl) return;
-
-            try {
-                const cleanDataUrl = safelyRemoveExif(currentDataUrl);
-
-                let zeroth = {};
-                let exif = {};
-                let gps = {};
-
-                if (inputMake.value.trim()) zeroth[piexif.ImageIFD.Make] = inputMake.value.trim();
-                if (inputModel.value.trim()) zeroth[piexif.ImageIFD.Model] = inputModel.value.trim();
-                zeroth[piexif.ImageIFD.Software] = "MetaSpoof Online v1.2";
-
-                if (inputDateTime.value) {
-                    const formattedDate = inputDateTime.value.replace('T', ' ').replace(/-/g, ':') + ':00';
-                    zeroth[piexif.ImageIFD.DateTime] = formattedDate;
-                    exif[piexif.ExifIFD.DateTimeOriginal] = formattedDate;
-                    exif[piexif.ExifIFD.DateTimeDigitized] = formattedDate;
-                }
-
-                const lat = parseFloat(inputLat.value);
-                const lng = parseFloat(inputLng.value);
-                if (!isNaN(lat) && !isNaN(lng)) {
-                    gps[piexif.GPSIFD.GPSLatitudeRef] = lat >= 0 ? "N" : "S";
-                    gps[piexif.GPSIFD.GPSLatitude] = degToExifDeg(lat);
-                    gps[piexif.GPSIFD.GPSLongitudeRef] = lng >= 0 ? "E" : "W";
-                    gps[piexif.GPSIFD.GPSLongitude] = degToExifDeg(lng);
-                }
-
-                const exifObj = { "0th": zeroth, "Exif": exif, "GPS": gps };
-                const exifBytes = piexif.dump(exifObj);
-                const spoofedDataUrl = piexif.insert(exifBytes, cleanDataUrl);
-
-                downloadImage(spoofedDataUrl, `spoofed_${originalFileName}.jpg`);
-            } catch (err) {
-                alert('Error generating spoofed metadata: ' + err.message);
-            }
-        });
-
-        function downloadImage(dataUrl, filename) {
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    </script>
+/* ---------- Text tools ---------- */
+function updateTextStats(){
+  const t=$('textInput').value;
+  $('textStats').textContent=t.length+' characters · '+(t.trim()?t.trim().split(/\s+/).length:0)+' words';
+}
+$('textInput').addEventListener('input',updateTextStats);updateTextStats();
+document.querySelectorAll('[data-text-op]').forEach(btn=>btn.addEventListener('click',()=>{
+  const t=$('textInput').value;let out='';
+  try{
+    if(btn.dataset.textOp==='b64enc')out=btoa(unescape(encodeURIComponent(t)));
+    if(btn.dataset.textOp==='b64dec')out=decodeURIComponent(escape(atob(t.trim())));
+    if(btn.dataset.textOp==='urlenc')out=encodeURIComponent(t);
+    if(btn.dataset.textOp==='urldec')out=decodeURIComponent(t);
+  }catch(e){out='Error: invalid input for this operation.';}
+  $('textOutput').value=out;
+}));
+</script>
 </body>
 </html>
